@@ -8,10 +8,8 @@ export interface ElectronWindow extends Window {
 }
 
 export interface CanvasNodeWithUrl extends CanvasNode {
-    unknownData: {
-        url: string;
-        type: string;
-    };
+    url?: string;
+    filePath?: string;
 }
 
 declare global {

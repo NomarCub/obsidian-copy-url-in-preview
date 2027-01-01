@@ -1,7 +1,7 @@
-import { Menu, Notice, Platform, Plugin, TFile } from "obsidian";
+import { Menu, Notice, Platform, Plugin } from "obsidian";
 import type {} from "obsidian-typings";
 import { type CopyUrlInPreviewSettings, CopyUrlInPreviewSettingTab, DEFAULT_SETTINGS } from "./settings.ts";
-import type { CanvasNodeWithUrl } from "./types.ts";
+import type { CanvasNodeWithUrl, ImageType } from "./types.ts";
 import { clearUrl, onElementToOff } from "./utils/helpers.ts";
 import { copyImageToClipboard, isImageFile } from "./utils/images.ts";
 import { MENU_SECTIONS, setItem } from "./utils/menu.ts";
@@ -27,37 +27,22 @@ export default class CopyUrlInPreview extends Plugin {
 
         // register the image menu for canvas
         this.registerEvent(
-            this.app.workspace.on("file-menu", (menu, file, source) => {
-                if (source === "canvas-menu" && file instanceof TFile && isImageFile(`.${file.extension}`)) {
-                    menu.addItem((item) =>
-                        setItem(item, "open-in-new-tab").onClick(() => {
-                            openTfileInNewTab(this.app, file);
-                        }),
-                    );
-                    menu.addItem((item) =>
-                        setItem(item, "copy-to-clipboard").onClick(() => {
-                            void copyImageToClipboard(file);
-                        }),
-                    );
-                }
-            }),
-        );
-        this.registerEvent(
-            this.app.workspace.on("canvas:node-menu", (menu, node) => {
-                const data = (node as CanvasNodeWithUrl).unknownData;
+            this.app.workspace.on("canvas:node-menu", (menu, node: CanvasNodeWithUrl) => {
+                let file: ImageType | null;
 
-                if (data.type === "link") {
-                    const url = clearUrl(data.url);
-                    if (!isImageFile(url)) return;
+                if (node.url) {
+                    file = clearUrl(node.url);
+                    if (!isImageFile(file)) return;
+                } else if (node.filePath) {
+                    file = this.app.vault.getFileByPath(node.filePath);
+                    if (!file) return;
+                } else return;
 
-                    menu.addItem((item) =>
-                        setItem(item, "copy-to-clipboard")
-                            .setSection("canvas")
-                            .onClick(() => {
-                                void copyImageToClipboard(url);
-                            }),
-                    );
-                }
+                menu.addItem((item) =>
+                    setItem(item, "copy-to-clipboard").onClick(() => {
+                        void copyImageToClipboard(file);
+                    }),
+                );
             }),
         );
         this.registerEvent(
@@ -124,12 +109,6 @@ export default class CopyUrlInPreview extends Plugin {
 
         if (internalFile && isInReadingView) {
             menu.addItem((item) =>
-                setItem(item, "rename-file").onClick(() =>
-                    this.app.fileManager.promptForFileRename(internalFile),
-                ),
-            );
-
-            menu.addItem((item) =>
                 setItem(item, "copy-to-clipboard").onClick(() => {
                     void copyImageToClipboard(internalFile);
                 }),
@@ -137,7 +116,7 @@ export default class CopyUrlInPreview extends Plugin {
 
             // Add image filename to match with mobile menus
             if (Platform.isMobile) {
-                menu.addItem((item) => item.setTitle(internalFile.name).setSection("file").setIsLabel(true));
+                menu.addItem((item) => item.setTitle(internalFile.name).setSection("title").setIsLabel(true));
             }
 
             menu.addItem((item) =>

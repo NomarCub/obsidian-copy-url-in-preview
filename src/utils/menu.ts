@@ -11,7 +11,7 @@ type ItemType =
     | "reveal-in-navigation-tree"
     | "rename-file";
 
-export const MENU_SECTIONS = ["file", "open", "info", "system"] as const;
+export const MENU_SECTIONS = ["title", "file", "image", "open", "info", "system"] as const;
 
 interface Item {
     section: (typeof MENU_SECTIONS)[number];
@@ -21,9 +21,21 @@ interface Item {
 
 // see: https://github.com/obsidianmd/obsidian-translations/blob/master/translations/en.txt
 const types: Record<ItemType, Item> = {
-    "copy-url": { section: "info", icon: "link", title: "interface.menu.copy-url" },
-    "copy-to-clipboard": { section: "info", icon: "image-file", title: "interface.label-copy" },
-    "open-in-new-tab": { section: "open", icon: "file-plus", title: "interface.menu.open-in-new-tab" },
+    "copy-url": {
+        section: "info",
+        icon: "link",
+        title: "interface.menu.copy-url",
+    },
+    "copy-to-clipboard": {
+        section: "image",
+        icon: "copy",
+        title: "interface.menu.copy-image",
+    },
+    "open-in-new-tab": {
+        section: "open",
+        icon: "file-plus",
+        title: "interface.menu.open-in-new-tab",
+    },
     "open-in-new-window": {
         section: "open",
         icon: "picture-in-picture-2",
