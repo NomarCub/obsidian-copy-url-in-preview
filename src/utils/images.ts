@@ -1,4 +1,4 @@
-import { Notice, TFile } from "obsidian";
+import { Notice } from "obsidian";
 import type { ImageType } from "../types.d.ts";
 import { copyBlobToClipboard, resolveImage } from "./blob.ts";
 
