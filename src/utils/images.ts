@@ -1,4 +1,4 @@
-import { Notice } from "obsidian";
+import { Notice, TFile } from "obsidian";
 import type { ImageType } from "../types.d.ts";
 import { copyBlobToClipboard, resolveImage } from "./blob.ts";
 
@@ -10,10 +10,16 @@ export function isImageFile(path: string): boolean {
 
 export async function copyImageToClipboard(image: ImageType): Promise<void> {
     const timeout = 1_800;
+    const isExternal = typeof image === "string";
 
+    // Only show notice on external images (because they can take a long time)
     if (await resolveImage(image, copyBlobToClipboard)) {
-        new Notice(i18next.t("interface.copied_generic"), timeout);
+        if (isExternal) {
+            new Notice(i18next.t("interface.copied_generic"), timeout);
+        }
     } else {
-        new Notice(i18next.t("Failed to copy image to clipboard"), timeout);
+        if (isExternal) {
+            new Notice(i18next.t("Failed to copy image to clipboard"), timeout);
+        }
     }
 }
